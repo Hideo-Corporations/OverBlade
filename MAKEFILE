@@ -1,0 +1,47 @@
+# Compiler and Tools
+OBLC      ?= oblc
+OBLFLAGS  ?= -O2 --std=overblade26
+LDFLAGS   ?= 
+
+# Directories
+SRC_DIR   := src
+BUILD_DIR := build
+BIN_DIR   := bin
+
+# Target Executable
+TARGET    := $(BIN_DIR)/overblade_app
+
+# Source and Object Files
+SRCS      := $(wildcard $(SRC_DIR)/*.obl)
+OBJS      := $(patsubst $(SRC_DIR)/%.obl, $(BUILD_DIR)/%.o, $(SRCS))
+
+# Default Rule
+.PHONY: all clean run check
+
+all: $(TARGET)
+
+# Link object files into the final binary
+$(TARGET): $(OBJS) | $(BIN_DIR)
+	$(OBLC) $(LDFLAGS) $(OBJS) -o $@
+	@echo "Built OverBlade target: $@"
+
+# Compile .obl files into object files
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.obl | $(BUILD_DIR)
+	$(OBLC) $(OBLFLAGS) -c $< -o $@
+
+# Create output directories if they don't exist
+$(BUILD_DIR) $(BIN_DIR):
+	mkdir -p $@
+
+# Run the compiled application
+run: all
+	./$(TARGET)
+
+# Syntax and type-check without generating binaries
+check:
+	$(OBLC) $(OBLFLAGS) --check $(SRCS)
+
+# Clean build artifacts
+clean:
+	rm -rf $(BUILD_DIR) $(BIN_DIR)
+  
