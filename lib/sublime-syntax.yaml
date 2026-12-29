@@ -1,0 +1,89 @@
+%YAML 1.2
+---
+name: OverBlade
+file_extensions:
+  - obl
+scope: source.overblade
+
+variables:
+  identifier: '[A-Za-z_][A-Za-z0-9_]*'
+
+contexts:
+  main:
+    - include: comments
+    - include: declarations
+    - include: keywords
+    - include: strings
+    - include: numbers
+    - include: operators
+    - include: punctuation
+
+  comments:
+    - match: '//.*$'
+      scope: comment.line.double-slash.overblade
+
+  declarations:
+    # App & View declarations: app "Name" { ... } / view "Name" { ... }
+    - match: '\b(app|view)\b\s*("[^"]*")'
+      captures:
+        1: keyword.declaration.overblade
+        2: entity.name.type.overblade
+
+    # State variable declaration: state count = ...
+    - match: '\b(state)\b\s+({{identifier}})'
+      captures:
+        1: storage.modifier.overblade
+        2: variable.other.readwrite.overblade
+
+    # Event handler declaration: on_tap handle_save { ... }
+    - match: '\b(on_tap)\b\s+({{identifier}})'
+      captures:
+        1: keyword.control.event.overblade
+        2: entity.name.function.overblade
+
+    # Action arrow binding: -> handle_save
+    - match: '(->)\s*({{identifier}})'
+      captures:
+        1: keyword.operator.arrow.overblade
+        2: variable.function.overblade
+
+  keywords:
+    # UI components & system commands
+    - match: '\b(button|label)\b'
+      scope: support.type.ui.overblade
+    - match: '\b(emit)\b'
+      scope: keyword.control.flow.overblade
+    - match: '\b(var)\b'
+      scope: storage.type.overblade
+
+  strings:
+    - match: '"'
+      scope: punctuation.definition.string.begin.overblade
+      push:
+        - meta_scope: string.quoted.double.overblade
+        - match: '"'
+          scope: punctuation.definition.string.end.overblade
+          pop: true
+
+  numbers:
+    - match: '\b\d+(\.\d+)?\b'
+      scope: constant.numeric.overblade
+
+  operators:
+    - match: '(->|==|!=|<=|>=|[=+\-*/<>])'
+      scope: keyword.operator.overblade
+
+  punctuation:
+    - match: '\{'
+      scope: punctuation.section.block.begin.overblade
+    - match: '\}'
+      scope: punctuation.section.block.end.overblade
+    - match: '\('
+      scope: punctuation.section.parens.begin.overblade
+    - match: '\)'
+      scope: punctuation.section.parens.end.overblade
+    - match: ':'
+      scope: punctuation.separator.colon.overblade
+    - match: ','
+      scope: punctuation.separator.comma.overblade
+      
