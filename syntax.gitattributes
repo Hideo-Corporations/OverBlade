@@ -1,0 +1,7 @@
+# Force GitHub Linguist to recognize .obl files as OverBlade
+*.obl linguist-detectable=true
+*.obl linguist-language=OverBlade
+
+# Optional: Map to a known language if OverBlade isn't merged into Linguist yet
+# (e.g., Ruby or Perl triggers green strings/headers and orange symbols/operators)
+# *.obl linguist-language=Ruby
